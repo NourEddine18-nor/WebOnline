@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Snake Game</title>
+<style>
+  body {
+    margin: 0;
+    background: #fd0c04;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    color: white;
+    font-family: Arial, sans-serif;
+  }
+  canvas {
+    border: 2px solid #fff;
+    background: #222;
+  }
+  #score {
+    position: absolute;
+    top: 10px;
+    font-size: 20px;
+  }
+</style>
+</head>
+<body>
+
+<div id="score">Score: 0</div>
+<canvas id="gameCanvas" width="400" height="400"></canvas>
+
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+const tileSize = 20;
+let snake = [{x: 10, y: 10}];
+let dirX = 0;
+let dirY = 0;
+let food = {x: 15, y: 15};
+let score = 0;
+
+function draw() {
+    ctx.fillStyle = "black";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Dibujar serpiente
+    ctx.fillStyle = "lime";
+    snake.forEach(part => {
+        ctx.fillRect(part.x * tileSize, part.y * tileSize, tileSize, tileSize);
+    });
+
+    // Dibujar comida
+    ctx.fillStyle = "red";
+    ctx.fillRect(food.x * tileSize, food.y * tileSize, tileSize, tileSize);
+}
+
+function update() {
+    const head = {x: snake[0].x + dirX, y: snake[0].y + dirY};
+
+    // Comer comida
+    if (head.x === food.x && head.y === food.y) {
+        score++;
+        document.getElementById("score").innerText = "Score: " + score;
+        food.x = Math.floor(Math.random() * (canvas.width / tileSize));
+        food.y = Math.floor(Math.random() * (canvas.height / tileSize));
+    } else {
+        snake.pop(); // mueve sin crecer
+    }
+
+    // Colisión con paredes
+    if (head.x < 0 || head.y < 0 || head.x >= canvas.width / tileSize || head.y >= canvas.height / tileSize) {
+        gameOver();
+        return;
+    }
+
+    // Colisión con cuerpo
+    for (let part of snake) {
+        if (head.x === part.x && head.y === part.y) {
+            gameOver();
+            return;
+        }
+    }
+
+    snake.unshift(head);
+}
+
+function gameOver() {
+    alert("¡Game Over! Score: " + score);
+    snake = [{x: 10, y: 10}];
+    dirX = 0;
+    dirY = 0;
+    score = 0;
+    document.getElementById("score").innerText = "Score: 0";
+}
+
+function gameLoop() {
+    update();
+    draw();
+    setTimeout(gameLoop, 200);
+}
+
+window.addEventListener("keydown", e => {
+    if (e.key === "ArrowUp" && dirY === 0) { dirX = 0; dirY = -1; }
+    if (e.key === "ArrowDown" && dirY === 0) { dirX = 0; dirY = 1; }
+    if (e.key === "ArrowLeft" && dirX === 0) { dirX = -1; dirY = 0; }
+    if (e.key === "ArrowRight" && dirX === 0) { dirX = 1; dirY = 0; }
+});
+
+gameLoop();
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
